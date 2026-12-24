@@ -1,0 +1,132 @@
+name: ParkingFloor
+
+options:
+  minimumXcodeGenVersion: 2.45.0
+  developmentLanguage: ko
+  deploymentTarget:
+    iOS: "18.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  NMapsMap:
+    url: https://github.com/navermaps/SPM-NMapsMap
+    from: "3.24.0"
+
+targets:
+  ParkingFloor:
+    type: application
+    platform: iOS
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    sources:
+      - path: ParkingFloor
+      - path: Shared
+    dependencies:
+      - target: ParkingFloorWidget
+        embed: true
+      # 네이버 지도는 앱 타깃에만 (위젯엔 넣지 않음)
+      - package: NMapsMap
+    info:
+      path: ParkingFloor/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: "어딨니내차"
+        UIRequiresFullScreen: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # 1차는 라이트 고정 (다크는 2차)
+        UIUserInterfaceStyle: Light
+        UIAppFonts: [Pretendard-Medium.otf, Pretendard-SemiBold.otf, Pretendard-Bold.otf, Pretendard-ExtraBold.otf]
+        # 네이버 지도 키 ID. 값은 Config/Secrets.xcconfig의 NAVER_MAP_KEY (커밋 금지)
+        NMFNcpKeyId: "$(NAVER_MAP_KEY)"
+        # "네이버 지도로 길 찾기"에서 네이버 지도 앱이 깔려 있는지 확인하려면 필요
+        LSApplicationQueriesSchemes: [nmap]
+        # 위치 백그라운드 모드: 지하로 내려가는 몇 분 동안 앱이 꺼지지 않게 붙잡아 두는 용도
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: "장소 위치를 저장하고 지하로 들어가기 직전 주차 위치를 지도에 찍으려고 써."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "집·회사 근처에 도착하면 앱이 꺼져 있어도 자동으로 주차 층 기록을 시작하려고 '항상 허용'이 필요해."
+        NSMotionUsageDescription: "기압계로 내려간 높이를, 움직임 센서로 경사로를 감지해서 주차 층을 계산해."
+    entitlements:
+      path: ParkingFloor/Resources/ParkingFloor.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.jaewonkim.parkingfloor]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaewonkim.parkingfloor
+        PRODUCT_NAME: ParkingFloor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  ParkingFloorWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ParkingFloorWidget
+      - path: Shared
+      - path: ParkingFloor/Resources/Fonts
+    info:
+      path: ParkingFloorWidget/Info.plist
+      properties:
+        CFBundleDisplayName: "어딨니내차 위젯"
+        UIAppFonts: [Pretendard-Medium.otf, Pretendard-SemiBold.otf, Pretendard-Bold.otf, Pretendard-ExtraBold.otf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ParkingFloorWidget/ParkingFloorWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.jaewonkim.parkingfloor]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaewonkim.parkingfloor.widget
+        PRODUCT_NAME: ParkingFloorWidget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+
+  ParkingFloorTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ParkingFloorTests
+    dependencies:
+      - target: ParkingFloor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaewonkim.parkingfloor.tests
+        PRODUCT_NAME: ParkingFloorTests
+        GENERATE_INFOPLIST_FILE: YES
+
+  # 화면 스냅샷(디자인 시안 대조용). 앱을 시나리오별 가짜 데이터로 띄워 스크린샷을 남김
+  ParkingFloorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ParkingFloorUITests
+    dependencies:
+      - target: ParkingFloor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaewonkim.parkingfloor.uitests
+        PRODUCT_NAME: ParkingFloorUITests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  ParkingFloor:
+    build:
+      targets:
+        ParkingFloor: all
+        ParkingFloorTests: [test]
+        ParkingFloorUITests: [test]
+    test:
+      targets:
+        - name: ParkingFloorTests
+        - name: ParkingFloorUITests

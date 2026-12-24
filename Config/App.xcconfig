@@ -1,0 +1,7 @@
+// 네이버 클라우드 플랫폼 Maps 키 ID (Info.plist의 NMFNcpKeyId로 들어감)
+// 실제 키는 커밋하지 않는 Config/Secrets.xcconfig에 이렇게 한 줄 넣는다:
+//   NAVER_MAP_KEY = 발급받은_키_ID
+// 키가 없으면 지도 타일 없이 회색 바탕 + 핀만 보인다.
+NAVER_MAP_KEY =
+
+#include? "Secrets.xcconfig"

@@ -1,0 +1,7 @@
+.DS_Store
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+build/
+# 네이버 지도 키 등 개인 키 (커밋 금지)
+Config/Secrets.xcconfig
